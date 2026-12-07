@@ -27,6 +27,11 @@ public class BillItemController {
             @RequestBody Map<String, Object> request) {
 
         String itemName = (String) request.get("itemName");
+
+        String paidBy = request.get("paidBy") == null
+                ? null
+                : request.get("paidBy").toString().trim();
+
         BigDecimal amount;
 
         try {
@@ -42,7 +47,20 @@ public class BillItemController {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "Item name is required."));
         }
+        // Validate payer if provided
+        if (paidBy != null && !paidBy.isEmpty()) {
 
+            Integer participantCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM participants WHERE name = ?",
+                    Integer.class,
+                    paidBy
+            );
+
+            if (participantCount == null || participantCount == 0) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("error", "Participant not found."));
+            }
+        }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "Amount must be greater than zero."));
@@ -60,17 +78,17 @@ public class BillItemController {
                     .body(Map.of("error", "Bill not found."));
         }
 
-        // Insert item
         String insertSql = """
-                INSERT INTO bill_items (bill_id, item_name, amount)
-                VALUES (?, ?, ?)
-                """;
+        INSERT INTO bill_items (bill_id, item_name, amount, paid_by)
+        VALUES (?, ?, ?, ?)
+        """;
 
         jdbcTemplate.update(
                 insertSql,
                 billId,
                 itemName.trim(),
-                amount
+                amount,
+                paidBy == null || paidBy.isEmpty() ? null : paidBy
         );
 
         // Get inserted item ID
@@ -98,7 +116,8 @@ public class BillItemController {
                         "itemId", itemId,
                         "billId", billId,
                         "itemName", itemName.trim(),
-                        "amount", amount
+                        "amount", amount,
+                        "paidBy", paidBy == null ? "" : paidBy
                 )
         );
     }
@@ -109,7 +128,7 @@ public class BillItemController {
             @PathVariable Long billId) {
 
         String sql = """
-                SELECT id, bill_id, item_name, amount
+                SELECT id, bill_id, item_name, amount, paid_by
                 FROM bill_items
                 WHERE bill_id = ?
                 ORDER BY id
