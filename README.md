@@ -1,4 +1,3 @@
-
 # RoomieSettler
 
 ## 1. Project Overview
@@ -73,6 +72,8 @@ RoomieSettler/
 │       │   │           │   ├── BillItemController.java
 │       │   │           │   ├── CalculatorController.java
 │       │   │           │   └── ExpenseShareController.java
+│       │   │           │   └── BillDetailsController.java
+│       │   │           │   └── ParticipantController.java
 │       │   │           ├── model/
 │       │   │           │   ├── Bill.java
 │       │   │           │   ├── BillItem.java
@@ -103,7 +104,7 @@ RoomieSettler/
 |---|---|---|
 | User Interface | `frontend/` and `backend/src/main/resources/static/` | Initial UI implemented |
 | Application Coordination | `backend/src/main/java/com/financialcalculator/controller/` | REST API request handling implemented |
-| Bill & Expense Management | `BillController.java`, `BillItemController.java`, and `ExpenseShareController.java` | Core functionality implemented |
+| Bill & Expense Management | `BillController.java`, `BillItemController.java`, `BillDetailsController`,`ParticipantController` and `ExpenseShareController.java` | Core functionality implemented |
 | Calculation & Settlement | `CalculatorService.java` and model classes | Expense calculation and splitting implemented |
 | Currency Conversion | No current currency conversion service | Planned |
 | Data Management | MySQL database and Spring JDBC (`JdbcTemplate`) | Database integration implemented |
@@ -221,6 +222,10 @@ The backend provides REST API endpoints for bill management, expense items, expe
 | GET | `/api/items/{itemId}/shares` | Retrieve expense shares for an item |
 | GET | `/api/calculator/split` | Calculate an equal expense split |
 | GET | `/api/calculator/totals` | Calculate individual expense totals for a bill |
+| GET | `/api/bills/{billId}/details` | Retrieve complete bill details, including expense items and participant shares |
+| GET | `/api/participants` | Retrieve all participants |
+| POST | `/api/participants` | Add a new participant |
+| DELETE | `/api/participants/{id}` | Delete a participant if no expense records exist |
 
 ### Example API Requests
 
@@ -366,4 +371,3 @@ Potential future enhancements include:
 Do not commit passwords, API keys, or other secrets to the repository.
 
 Use environment variables to configure database credentials. If environment variables are introduced, provide an `.env.example` file without real credentials and add local `.env` files to `.gitignore`.
-
