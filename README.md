@@ -54,47 +54,49 @@ RoomieSettler/
 │   └── workflows/
 │       └── ci.yml
 │
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
 ├── backend/
-│   ├── pom.xml
-│   └── src/
-│       ├── main/
-│       │   ├── java/
-│       │   │   └── com/
-│       │   │       └── financialcalculator/
-│       │   │           ├── CalculatorApplication.java
-│       │   │           ├── controller/
-│       │   │           │   ├── BillController.java
-│       │   │           │   ├── BillItemController.java
-│       │   │           │   ├── CalculatorController.java
-│       │   │           │   └── ExpenseShareController.java
-│       │   │           │   └── BillDetailsController.java
-│       │   │           │   └── ParticipantController.java
-│       │   │           ├── model/
-│       │   │           │   ├── Bill.java
-│       │   │           │   ├── BillItem.java
-│       │   │           │   ├── ExpenseShare.java
-│       │   │           │   └── SplitResponse.java
-│       │   │           └── service/
-│       │   │               └── CalculatorService.java
-│       │   └── resources/
-│       │       ├── application.properties
-│       │       └── static/
-│       │           ├── index.html
-│       │           ├── script.js
-│       │           └── style.css
-│       └── test/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/
+│   │   │   │       └── financialcalculator/
+│   │   │   │           ├── controller/
+│   │   │   │           │   ├── BillController.java
+│   │   │   │           │   ├── BillDetailsController.java
+│   │   │   │           │   ├── BillItemController.java
+│   │   │   │           │   ├── CalculatorController.java
+│   │   │   │           │   ├── ExpenseShareController.java
+│   │   │   │           │   └── ParticipantController.java
+│   │   │   │           ├── model/
+│   │   │   │           │   ├── Bill.java
+│   │   │   │           │   ├── BillItem.java
+│   │   │   │           │   ├── ExpenseShare.java
+│   │   │   │           │   └── SplitResponse.java
+│   │   │   │           ├── service/
+│   │   │   │           │   └── CalculatorService.java
+│   │   │   │           └── CalculatorApplication.java
+│   │   │   └── resources/
+│   │   │       ├── static/
+│   │   │       │   ├── index.html
+│   │   │       │   ├── script.js
+│   │   │       │   └── style.css
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── com/
+│   │               └── financialcalculator/
+│   │                   └── CalculatorServiceTest.java
+│   ├── .gitignore
+│   └── pom.xml
 │
 ├── docs/
-│   ├── subsystem-diagram.png
 │   ├── deployment-diagram.png
-│   └── screenshots/
-│       ├── backend-running.png
-│       └── frontend-integration.png
+│   └── subsystem-diagram.png
+│
+├── frontend/
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
 │
 ├── README.md
 └── user-stories.md
@@ -275,7 +277,7 @@ Request body:
   ]
 }
 ```
-ok
+
 **4. Calculate an Equal Split**
 
 `GET /api/calculator/split?amount=100&people=4`
@@ -286,7 +288,7 @@ ok
 
 These examples demonstrate the main API operations currently supported by the backend.
 
-## 7. Testing and Running Evidence
+## 7. Testing
 
 ### Testing
 
@@ -318,19 +320,18 @@ The project uses GitHub Actions to automatically build and test the backend when
 
 The failed run demonstrates a CI failure during the development of PR #29. A subsequent run on the same pull request completed successfully, showing that the updated code passed the CI checks. The initial CI run for PR #29 failed during the Maven test phase. Maven Surefire reported test failures. A subsequent CI run for the same pull request completed successfully.
 
-### Running Evidence
-Initial screenshots are stored at:
-
-- [Backend running](docs/screenshots/backend-running.png)
-- [Frontend integration](docs/screenshots/frontend-integration.png)
-
-![Backend running](docs/screenshots/backend-running.png)
-
-![Frontend integration](docs/screenshots/frontend-integration.png)
-
 Each team member should independently clone and run the project to verify that the setup instructions work on their computer.
 
 ## 8. Team Collaboration and Future Improvements
+
+### Team Members and Contributions
+
+| Team Member | Role | Contributions |
+|---|---|---|
+| Xingyu Zhou | [role] | [contributions] |
+| Ziye Xu | [role] | [contributions] |
+| Wanshu Jiang | [role] | [contributions] |
+| Binyu Pei | [role] | [contributions] |
 
 ### Team Collaboration
 
