@@ -5,6 +5,7 @@
 
 let currentBills = [];
 let shareRows = [];
+let participants = [];
 
 // =====================================
 // 2. Switch between pages
@@ -31,8 +32,15 @@ function showPage(pageName) {
     if (pageName === "bills" || pageName === "settlement") {
         loadBills();
     }
-}
 
+    if (pageName === "participants") {
+        loadParticipants();
+    }
+
+    if (pageName === "settlement") {
+        loadParticipants();
+    }
+}
 // =====================================
 // 3. Create a new bill
 // =====================================
@@ -170,10 +178,11 @@ async function addItem() {
     const billId = document.getElementById("selected-bill").value;
     const itemName = document.getElementById("item-name").value.trim();
     const amount = document.getElementById("item-amount").value;
+    const paidBy = document.getElementById("item-paid-by").value;
 
     const result = document.getElementById("add-item-result");
 
-    if (!billId || !itemName || !amount) {
+    if (!billId || !itemName || !amount || !paidBy) {
         result.textContent = "Please complete all fields.";
         return;
     }
@@ -193,7 +202,8 @@ async function addItem() {
             },
             body: JSON.stringify({
                 itemName: itemName,
-                amount: Number(amount)
+                amount: Number(amount),
+                paidBy: paidBy
             })
         });
 
@@ -207,6 +217,7 @@ async function addItem() {
 
         document.getElementById("item-name").value = "";
         document.getElementById("item-amount").value = "";
+        document.getElementById("item-paid-by").value = "";
 
         await loadItems();
         await loadBills();
@@ -216,7 +227,6 @@ async function addItem() {
         console.error(error);
     }
 }
-
 // =====================================
 // 6. Load receipt items
 // =====================================
@@ -248,8 +258,11 @@ async function loadItems() {
         items.forEach(item => {
             const li = document.createElement("li");
 
+            const itemName = item.itemName || item.item_name;
+            const paidBy = item.paidBy || item.paid_by || "Not assigned";
+
             li.textContent =
-                `${item.itemName || item.item_name} - $${Number(item.amount).toFixed(2)}`;
+                `${itemName} - $${Number(item.amount).toFixed(2)} (Paid by: ${paidBy})`;
 
             itemList.appendChild(li);
         });
@@ -319,6 +332,194 @@ function updateShareItemOptions(items) {
 
     if (items.some(item => String(item.id) === previousValue)) {
         itemSelect.value = previousValue;
+    }
+}
+
+// =====================================
+// Participant Management
+// =====================================
+
+// Load all global participants
+async function loadParticipants() {
+    const participantList =
+        document.getElementById("participant-list");
+
+    const participantSelect =
+        document.getElementById("member-name");
+
+    const payerSelect =
+        document.getElementById("item-paid-by");
+
+    try {
+        const response = await fetch("/api/participants");
+
+        if (!response.ok) {
+            throw new Error("Could not load participants.");
+        }
+
+        participants = await response.json();
+
+        // Update participant list
+        if (participantList) {
+            participantList.replaceChildren();
+
+            if (participants.length === 0) {
+                participantList.textContent = "No participants yet.";
+            }
+
+            participants.forEach(participant => {
+                const li = document.createElement("li");
+
+                const name = document.createElement("span");
+                name.textContent = participant.name + " ";
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+
+                deleteButton.onclick = () => {
+                    deleteParticipant(participant.id);
+                };
+
+                li.append(name, deleteButton);
+                participantList.appendChild(li);
+            });
+        }
+
+        // Update settlement participant dropdown
+        if (participantSelect) {
+            const previousValue = participantSelect.value;
+
+            participantSelect.replaceChildren();
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select a participant";
+            participantSelect.appendChild(defaultOption);
+
+            participants.forEach(participant => {
+                const option = document.createElement("option");
+                option.value = participant.name;
+                option.textContent = participant.name;
+
+                participantSelect.appendChild(option);
+            });
+
+            if (participants.some(
+                participant => participant.name === previousValue
+            )) {
+                participantSelect.value = previousValue;
+            }
+        }
+
+        // Update Paid By dropdown
+        if (payerSelect) {
+            const previousValue = payerSelect.value;
+
+            payerSelect.replaceChildren();
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select who paid";
+            payerSelect.appendChild(defaultOption);
+
+            participants.forEach(participant => {
+                const option = document.createElement("option");
+                option.value = participant.name;
+                option.textContent = participant.name;
+                payerSelect.appendChild(option);
+            });
+
+            if (participants.some(
+                participant => participant.name === previousValue
+            )) {
+                payerSelect.value = previousValue;
+            }
+        }
+
+    } catch (error) {
+        console.error("Load participants error:", error);
+
+        if (participantList) {
+            participantList.textContent =
+                "Error loading participants: " + error.message;
+        }
+    }
+}
+
+
+// Add a new global participant
+async function addParticipant() {
+    const input = document.getElementById("new-participant-name");
+    const result = document.getElementById("participant-result");
+
+    const name = input.value.trim();
+
+    if (!name) {
+        result.textContent = "Please enter a participant name.";
+        return;
+    }
+
+    result.textContent = "Adding participant...";
+
+    try {
+        const response = await fetch("/api/participants", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Could not add participant. The name may already exist."
+            );
+        }
+
+        input.value = "";
+        result.textContent = "Participant added successfully!";
+
+        await loadParticipants();
+
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+        console.error(error);
+    }
+}
+
+
+// Delete a global participant
+async function deleteParticipant(id) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this participant?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const result = document.getElementById("participant-result");
+
+    try {
+        const response = await fetch(`/api/participants/${id}`, {
+            method: "DELETE"
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Could not delete participant. They may have existing expense records."
+            );
+        }
+
+        result.textContent = "Participant deleted successfully!";
+
+        await loadParticipants();
+
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+        console.error(error);
     }
 }
 
@@ -547,11 +748,160 @@ async function calculateSplit() {
 }
 
 // =====================================
-// 12. Initialize page
+// 12. Tax Calculator
+// =====================================
+
+async function calculateTax() {
+    const subtotal = document.getElementById("tax-subtotal").value;
+    const taxRate = document.getElementById("tax-rate").value;
+    const resultDiv = document.getElementById("tax-result");
+
+    if (subtotal === "" || taxRate === "") {
+        resultDiv.textContent =
+            "Please enter the subtotal and tax rate.";
+        return;
+    }
+
+    if (
+        !Number.isFinite(Number(subtotal)) ||
+        Number(subtotal) < 0 ||
+        !Number.isFinite(Number(taxRate)) ||
+        Number(taxRate) < 0 ||
+        Number(taxRate) > 100
+    ) {
+        resultDiv.textContent =
+            "Please enter a valid subtotal and tax rate (0-100%).";
+        return;
+    }
+
+    resultDiv.textContent = "Calculating tax...";
+
+    try {
+        const response = await fetch(
+            `/api/calculator/tax?subtotal=${encodeURIComponent(subtotal)}&taxRate=${encodeURIComponent(taxRate)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Tax calculation failed.");
+        }
+
+        resultDiv.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Tax Calculation Result";
+
+        const subtotalText = document.createElement("p");
+        subtotalText.textContent =
+            `Subtotal: $${Number(data.subtotal).toFixed(2)}`;
+
+        const rateText = document.createElement("p");
+        rateText.textContent =
+            `Tax Rate: ${Number(data.taxRate)}%`;
+
+        const taxText = document.createElement("p");
+        taxText.textContent =
+            `Tax Amount: $${Number(data.taxAmount).toFixed(2)}`;
+
+        const totalText = document.createElement("h2");
+        totalText.textContent =
+            `Total: $${Number(data.total).toFixed(2)}`;
+
+        resultDiv.append(
+            heading,
+            subtotalText,
+            rateText,
+            taxText,
+            totalText
+        );
+
+    } catch (error) {
+        resultDiv.textContent = "Error: " + error.message;
+        console.error("Tax calculation error:", error);
+    }
+}
+
+
+// =====================================
+// 13. Currency Conversion
+// =====================================
+
+async function convertCurrency() {
+    const amount = document.getElementById("convert-amount").value;
+    const fromCurrency = document.getElementById("from-currency").value;
+    const toCurrency = document.getElementById("to-currency").value;
+    const exchangeRate = document.getElementById("exchange-rate").value;
+
+    const resultDiv = document.getElementById("conversion-result");
+
+    if (amount === "" || exchangeRate === "") {
+        resultDiv.textContent =
+            "Please enter the amount and exchange rate.";
+        return;
+    }
+
+    if (
+        !Number.isFinite(Number(amount)) ||
+        Number(amount) < 0 ||
+        !Number.isFinite(Number(exchangeRate)) ||
+        Number(exchangeRate) <= 0
+    ) {
+        resultDiv.textContent =
+            "Please enter a valid amount and exchange rate.";
+        return;
+    }
+
+    if (fromCurrency === toCurrency) {
+        resultDiv.textContent =
+            "Please select two different currencies.";
+        return;
+    }
+
+    resultDiv.textContent = "Converting...";
+
+    try {
+        const response = await fetch(
+            `/api/calculator/convert?amount=${encodeURIComponent(amount)}&exchangeRate=${encodeURIComponent(exchangeRate)}&fromCurrency=${encodeURIComponent(fromCurrency)}&toCurrency=${encodeURIComponent(toCurrency)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Currency conversion failed.");
+        }
+
+        resultDiv.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Conversion Result";
+
+        const original = document.createElement("p");
+        original.textContent =
+            `Original Amount: ${data.amount} ${data.fromCurrency}`;
+
+        const rate = document.createElement("p");
+        rate.textContent =
+            `Exchange Rate: 1 ${data.fromCurrency} = ${data.exchangeRate} ${data.toCurrency}`;
+
+        const converted = document.createElement("h2");
+        converted.textContent =
+            `Converted Amount: ${Number(data.convertedAmount).toFixed(2)} ${data.toCurrency}`;
+
+        resultDiv.append(heading, original, rate, converted);
+
+    } catch (error) {
+        resultDiv.textContent = "Error: " + error.message;
+        console.error("Currency conversion error:", error);
+    }
+}
+// =====================================
+// 14. Initialize page
 // =====================================
 
 document.addEventListener("DOMContentLoaded", () => {
     loadBills();
+    loadParticipants();
 
     document.getElementById("selected-bill")
         ?.addEventListener("change", loadItems);
@@ -569,3 +919,185 @@ document.addEventListener("DOMContentLoaded", () => {
             renderShareRows();
         });
 });
+
+async function loadDebts() {
+    const billId = document.getElementById("total-bill").value;
+    const result = document.getElementById("debt-result");
+
+    if (!billId) {
+        result.textContent = "Please select a bill first.";
+        return;
+    }
+
+    result.textContent = "Calculating debts...";
+
+    try {
+        const response = await fetch(
+            `/api/calculator/debts?billId=${billId}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to calculate debts.");
+        }
+
+        result.replaceChildren();
+
+        // Display individual balances
+        const balanceTitle = document.createElement("h4");
+        balanceTitle.textContent = "Individual Balances";
+        result.appendChild(balanceTitle);
+
+        const balanceTable = document.createElement("table");
+
+        balanceTable.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Paid</th>
+                    <th>Share</th>
+                    <th>Net Balance</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const balanceBody = balanceTable.querySelector("tbody");
+
+        data.balances.forEach(person => {
+            const row = document.createElement("tr");
+
+            const values = [
+                person.participant,
+                `$${Number(person.paid).toFixed(2)}`,
+                `$${Number(person.share).toFixed(2)}`,
+                `${Number(person.netBalance) >= 0 ? "+" : "-"}$${Math.abs(Number(person.netBalance)).toFixed(2)}`
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            balanceBody.appendChild(row);
+        });
+
+        result.appendChild(balanceTable);
+
+        // Display suggested transfers
+        const transferTitle = document.createElement("h4");
+        transferTitle.textContent = "Suggested Transfers";
+        result.appendChild(transferTitle);
+
+        if (data.transfers.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "Everyone is settled. No transfers needed.";
+            result.appendChild(message);
+        } else {
+            const transferList = document.createElement("ul");
+
+            let totalTransfers = 0;
+
+            data.transfers.forEach(transfer => {
+                const amount = Number(transfer.amount);
+                totalTransfers += amount;
+
+                const item = document.createElement("li");
+                item.textContent =
+                    `${transfer.from} → ${transfer.to}: $${amount.toFixed(2)}`;
+
+                transferList.appendChild(item);
+            });
+
+            result.appendChild(transferList);
+
+            const total = document.createElement("p");
+            total.textContent =
+                `Total Transfers: $${totalTransfers.toFixed(2)}`;
+
+            result.appendChild(total);
+        }
+
+    } catch (error) {
+        result.textContent = error.message;
+    }
+}
+async function loadExpenseDetails() {
+    const billId = document.getElementById("total-bill").value;
+    const resultDiv = document.getElementById("expense-details-result");
+
+    if (!billId) {
+        resultDiv.innerHTML = "<p>Please select a bill first.</p>";
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/bills/${billId}/details`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.innerHTML =
+                `<p>${data.error || "Failed to load expense details."}</p>`;
+            return;
+        }
+
+        let html = `
+            <h4>${data.bill.title}</h4>
+            <p>
+                Bill Total: ${data.bill.currency} ${Number(data.bill.amount).toFixed(2)}
+            </p>
+            <p>
+                Total Item Amount: ${Number(data.totalItemAmount).toFixed(2)}
+            </p>
+            <p>
+                Total Assigned Amount: ${Number(data.totalAssignedAmount).toFixed(2)}
+            </p>
+
+            <h4>Receipt Items</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Amount</th>
+                        <th>Paid By</th>
+                        <th>Assigned</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.items.forEach(item => {
+            html += `
+                <tr>
+                    <td>${item.itemName}</td>
+                    <td>${Number(item.amount).toFixed(2)}</td>
+                    <td>${item.paidBy || "Not specified"}</td>
+                    <td>${Number(item.assignedAmount).toFixed(2)}</td>
+                    <td>${item.fullyAssigned ? "Fully Assigned" : "Incomplete"}</td>
+                </tr>
+                <tr>
+                    <td colspan="5">
+                        <strong>Participant Shares:</strong>
+                        ${item.shares.map(share =>
+                `${share.participant}: ${Number(share.shareAmount).toFixed(2)}`
+            ).join(" | ")}
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `
+                </tbody>
+            </table>
+        `;
+
+        resultDiv.innerHTML = html;
+
+    } catch (error) {
+        console.error("Error loading expense details:", error);
+        resultDiv.innerHTML = "<p>Error loading expense details.</p>";
+    }
+}

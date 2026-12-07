@@ -14,8 +14,10 @@
     <h2>RoomieSettler</h2>
     <a href="#" onclick="showPage('dashboard')">Dashboard</a>
     <a href="#" onclick="showPage('bills')">Bills</a>
+    <a href="#" onclick="showPage('participants')">Participants</a>
     <a href="#" onclick="showPage('settlement')">Settlement</a>
     <a href="#" onclick="showPage('currency')">Currency</a>
+    <a href="#" onclick="showPage('tax')">Tax Calculator</a>
 </nav>
 
 <main class="main-content">
@@ -44,6 +46,7 @@
 
         <h2>Quick Actions</h2>
         <button onclick="showPage('bills')">Manage Bills</button>
+        <button onclick="showPage('participants')">Manage Participants</button>
         <button onclick="showPage('settlement')">View Settlement</button>
     </section>
 
@@ -95,6 +98,11 @@
                    min="0.01" step="0.01"
                    placeholder="Enter amount">
 
+            <label for="item-paid-by">Paid By</label>
+            <select id="item-paid-by">
+                <option value="">Select who paid</option>
+            </select>
+
             <button onclick="addItem()">Add Item</button>
             <p id="add-item-result"></p>
         </div>
@@ -102,6 +110,41 @@
         <h3>Receipt Items</h3>
         <button onclick="loadItems()">Refresh Items</button>
         <ul id="item-list"></ul>
+
+    </section>
+
+    <!-- Participants -->
+    <section id="participants" class="page hidden">
+
+        <h2>Global Participant Management</h2>
+        <p>
+            Manage one shared participant list for all bills.
+            Every bill can use participants from this list.
+        </p>
+
+        <div class="calculator-form">
+            <h3>Add New Participant</h3>
+
+            <label for="new-participant-name">Participant Name</label>
+            <input
+                    type="text"
+                    id="new-participant-name"
+                    placeholder="Enter participant name"
+            >
+
+            <button onclick="addParticipant()">Add Participant</button>
+            <p id="participant-result"></p>
+        </div>
+
+        <hr>
+
+        <div class="calculator-form">
+            <h3>Participant List</h3>
+
+            <button onclick="loadParticipants()">Refresh Participants</button>
+
+            <ul id="participant-list"></ul>
+        </div>
 
     </section>
 
@@ -125,9 +168,10 @@
                 <option value="">Select an item</option>
             </select>
 
-            <label for="member-name">Member Name</label>
-            <input type="text" id="member-name"
-                   placeholder="e.g. Alice">
+            <label for="member-name">Select Participant</label>
+            <select id="member-name">
+                <option value="">Select a participant</option>
+            </select>
 
             <label for="share-amount">Share Amount</label>
             <input type="number" id="share-amount"
@@ -158,6 +202,35 @@
 
             <ul id="total-list"></ul>
 
+            <div class="debt-section">
+                <h3>Generate Participant Debts</h3>
+
+                <p>Calculate balances and suggested transfers for this bill.</p>
+
+                <button onclick="loadDebts()">
+                    Generate Debts
+                </button>
+
+                <div id="debt-result"></div>
+                <hr>
+
+                <div class="expense-details-section">
+                    <h3>View Expense Details</h3>
+
+                    <p>
+                        View receipt items, payment information,
+                        participant shares, and assignment status.
+                    </p>
+
+                    <button onclick="loadExpenseDetails()">
+                        View Expense Details
+                    </button>
+
+                    <div id="expense-details-result"></div>
+                </div>
+            </div>
+
+
         </div>
 
         <hr>
@@ -184,11 +257,93 @@
 
     </section>
 
+
     <!-- Currency -->
     <section id="currency" class="page hidden">
+
         <h2>Currency Conversion</h2>
-        <p>Currency conversion will be available here.</p>
+        <p>Convert expenses between different currencies.</p>
+
+        <div class="calculator-form">
+            <h3>Currency Converter</h3>
+
+            <label for="convert-amount">Amount</label>
+            <input
+                    type="number"
+                    id="convert-amount"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter amount"
+            >
+
+            <label for="from-currency">From Currency</label>
+            <select id="from-currency">
+                <option value="USD">USD ($)</option>
+                <option value="CNY">CNY (¥)</option>
+            </select>
+
+            <label for="to-currency">To Currency</label>
+            <select id="to-currency">
+                <option value="CNY">CNY (¥)</option>
+                <option value="USD">USD ($)</option>
+            </select>
+
+            <label for="exchange-rate">
+                Exchange Rate (1 unit of source currency)
+            </label>
+            <input
+                    type="number"
+                    id="exchange-rate"
+                    min="0.000001"
+                    step="any"
+                    placeholder="e.g. 7.2"
+            >
+
+            <button onclick="convertCurrency()">Convert Currency</button>
+
+            <div id="conversion-result"></div>
+        </div>
+
     </section>
+
+
+    <!-- Tax Calculator -->
+    <section id="tax" class="page hidden">
+
+        <h2>Tax Calculator</h2>
+        <p>Calculate tax and the final amount of a shared expense.</p>
+
+        <div class="calculator-form">
+
+            <h3>Calculate Tax</h3>
+
+            <label for="tax-subtotal">Subtotal ($)</label>
+            <input
+                    type="number"
+                    id="tax-subtotal"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter subtotal"
+            >
+
+            <label for="tax-rate">Tax Rate (%)</label>
+            <input
+                    type="number"
+                    id="tax-rate"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    placeholder="e.g. 8"
+            >
+
+            <button onclick="calculateTax()">Calculate Tax</button>
+
+            <div id="tax-result"></div>
+
+        </div>
+
+    </section>
+
 
 </main>
 
