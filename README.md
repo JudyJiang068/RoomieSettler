@@ -326,12 +326,12 @@ Each team member should independently clone and run the project to verify that t
 
 ### Team Members and Contributions
 
-| Team Member | Role | Contributions |
+| Team Member | Role (Sprint 6) | Contributions |
 |---|---|---|
-| Xingyu Zhou | [role] | [contributions] |
-| Ziye Xu | [role] | [contributions] |
-| Wanshu Jiang | [role] | [contributions] |
-| Binyu Pei | [role] | [contributions] |
+| Xingyu Zhou | Developer | Contributed to backend and frontend development and database design, and helped update the README. |
+| Ziye Xu | PO | Updated the README and documented the implementation, and helped organize the system architecture and create the UML class diagram. |
+| Wanshu Jiang | SM | Coordinated meetings and tasks, integrated sprint reports and the final presentation, and set up the repository, CI workflow, and backend controllers. |
+| Binyu Pei | Developer | Contributed to backend and frontend development, implementing features for managing shared bills, receipt items, and expense shares among participants. |
 
 ### Team Collaboration
 
